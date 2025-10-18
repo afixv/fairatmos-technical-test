@@ -22,11 +22,13 @@ A modern, responsive single-page application for managing employee rosters built
 ## 🛠️ Installation
 
 1. Clone the repository (if applicable) or navigate to the project directory:
+
 ```bash
-cd technical-test
+cd fairatmos-technical-test
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
@@ -36,6 +38,7 @@ npm install
 ### Development Mode
 
 Start the development server:
+
 ```bash
 npm run dev
 ```
@@ -45,11 +48,13 @@ The application will be available at [http://localhost:3000](http://localhost:30
 ### Production Build
 
 Build the application for production:
+
 ```bash
 npm run build
 ```
 
 Start the production server:
+
 ```bash
 npm start
 ```
@@ -57,9 +62,9 @@ npm start
 ## 📁 Project Structure
 
 ```
-technical-test/
+fairatmos-technical-test/
 ├── src/
-│   ├── app/                    # Next.js App Router pages
+│   ├── app/                   # Next.js App Router pages
 │   │   ├── layout.tsx         # Root layout
 │   │   ├── page.tsx           # Main page component
 │   │   └── globals.css        # Global styles
@@ -69,16 +74,19 @@ technical-test/
 │   │   │   ├── Input.tsx
 │   │   │   ├── Modal.tsx
 │   │   │   ├── SkeletonLoader.tsx
+│   │   │   ├── HobbyBadge.tsx
+│   │   │   ├── Pagination.tsx
 │   │   │   └── index.ts
 │   │   └── feature/           # Feature-specific components
 │   │       ├── EmployeeTable.tsx
 │   │       ├── AddEmployeeForm.tsx
 │   │       └── index.ts
 │   ├── lib/
-│   │   └── api.ts             # API client and functions
+│   │   ├── api.ts             # API client and functions
+│   │   └── useEmployeeForm.ts # Custom hook for employee form
 │   └── types/
 │       └── index.ts           # TypeScript type definitions
-├── public/                     # Static assets
+├── public/                    # Static assets
 ├── package.json
 ├── tsconfig.json
 ├── next.config.ts
@@ -98,6 +106,7 @@ technical-test/
 ## 🔑 API Configuration
 
 The application connects to the Fairatmos API:
+
 - **Endpoint**: `https://api.fairatmos.dev/api/v1/trial-test/frontend`
 - **Signature**: `fairatmos-afix-vega`
 
@@ -122,23 +131,27 @@ The Add Employee form includes the following validation:
 ## 🎯 Key Features Implementation
 
 ### Client-Side Validation
+
 - Real-time validation on input blur
 - Error messages displayed below invalid fields
 - Submit button disabled until form is valid
 - Prevent adding more than 5 hobbies
 
 ### Toast Notifications
+
 - Success message on successful employee addition
 - Error messages for API failures
 - Auto-dismiss after 4 seconds
 - Positioned at top-right corner
 
 ### Loading States
+
 - Skeleton loader mimics table structure
 - Loading indicator in submit button
 - Disabled state during API calls
 
 ### Error Handling
+
 - Graceful API error handling
 - User-friendly error messages
 - Retry button for failed requests
@@ -159,20 +172,24 @@ The Add Employee form includes the following validation:
 ## 🐛 Troubleshooting
 
 ### Port Already in Use
+
 If port 3000 is already in use, the application will automatically try the next available port.
 
 ### API Connection Issues
+
 - Verify your internet connection
 - Check if the API endpoint is accessible
 - Review the API signature in `src/lib/api.ts`
 
 ### Build Errors
+
 - Clear the `.next` directory: `rm -rf .next` (or `Remove-Item -Recurse -Force .next` on Windows)
 - Delete `node_modules` and reinstall: `rm -rf node_modules && npm install`
 
 ## 📝 Code Quality
 
 The project follows best practices:
+
 - TypeScript strict mode
 - ESLint configuration
 - Component-based architecture
@@ -192,4 +209,3 @@ This project is created for the Fairatmos Frontend Technical Test.
 ---
 
 Built with ❤️ using Next.js, TypeScript, and Tailwind CSS
-
