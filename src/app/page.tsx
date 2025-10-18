@@ -1,103 +1,163 @@
-import Image from "next/image";
+﻿"use client";
+
+import React, { useState, useEffect } from "react";
+import toast, { Toaster } from "react-hot-toast";
+import { fetchEmployees, addEmployee } from "@/lib/api";
+import { Employee, EmployeeFormData } from "@/types";
+import { Button, Modal, SkeletonLoader } from "@/components/ui";
+import { EmployeeTable, AddEmployeeForm } from "@/components/feature";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  useEffect(() => {
+    loadEmployees();
+  }, []);
+
+  const loadEmployees = async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const data = await fetchEmployees();
+      setEmployees(data);
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load employees";
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddEmployee = async (
+    data: Omit<EmployeeFormData, "gender"> & { gender: "Male" | "Female" }
+  ) => {
+    try {
+      await addEmployee({
+        name: data.name,
+        gender: data.gender,
+        age: typeof data.age === "string" ? parseInt(data.age, 10) : data.age,
+        hobby: data.hobby,
+        department: data.department,
+      });
+
+      toast.success("Employee added successfully!");
+      setIsModalOpen(false);
+      await loadEmployees();
+      setCurrentPage(1);
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to add employee";
+      toast.error(errorMessage);
+      throw err;
+    }
+  };
+
+  const ITEMS_PER_PAGE = 5;
+  const totalPages = Math.ceil(employees.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+  const endIndex = Math.min(currentPage * ITEMS_PER_PAGE, employees.length);
+
+  return (
+    <>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: "#fff",
+            color: "#363636",
+          },
+          success: {
+            iconTheme: {
+              primary: "#10b981",
+              secondary: "#fff",
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: "#ef4444",
+              secondary: "#fff",
+            },
+          },
+        }}
+      />
+
+      <div className="min-h-screen bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row md:justify-between gap-4 md:items-center mb-2">
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">
+                Employee Managements
+              </h1>
+              <p className="text-slate-600">
+                Current roster of all active personnel and teams.
+              </p>
+            </div>
+
+            <Button
+              onClick={() => setIsModalOpen(true)}
+              variant="primary"
+              className="!py-2 text-sm">
+              Add New Employee
+            </Button>
+          </div>
+
+          <hr className=" border-slate-200 h-1 w-full hidden md:block" />
+
+          <p className="text-sm text-slate-600 my-4">
+            {!isLoading && (
+              <>
+                Displaying{" "}
+                <span className="font-semibold">
+                  {startIndex}-{endIndex}
+                </span>{" "}
+                of <span className="font-semibold">{employees.length}</span>{" "}
+                Employees
+              </>
+            )}
+          </p>
+
+          {isLoading && <SkeletonLoader />}
+
+          {error && !isLoading && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <p className="text-red-800">{error}</p>
+              <Button
+                onClick={loadEmployees}
+                variant="primary"
+                className="mt-4">
+                Retry
+              </Button>
+            </div>
+          )}
+
+          {!isLoading && !error && (
+            <EmployeeTable
+              employees={employees}
+              currentPage={currentPage}
+              onPageChange={setCurrentPage}
+              totalPages={totalPages}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          )}
+
+          <Modal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            title="Add New Employee">
+            <AddEmployeeForm
+              onSubmit={handleAddEmployee}
+              onCancel={() => setIsModalOpen(false)}
+            />
+          </Modal>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </div>
+    </>
   );
 }
